@@ -15,15 +15,18 @@ Set these in Vercel Project Settings -> Environment Variables:
 - `DATABASE_URL`: connection string used by Prisma migrations/seed
 - `NEXT_PUBLIC_SUPABASE_URL`: your Supabase project URL
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`: publishable key used by backend Supabase client in minimal setup
-- `OMNI_URL` (preferred) or `OMNI_BASE_URL` (fallback)
-- `OMNI_API_KEY`, `OMNI_AGENT_ID`
-- Optional `OMNI_FROM_NUMBER_ID` (defaults to `1720`)
+- `SARVAM_API_KEY`
+- One outbound-call mode:
+- direct Sarvam bridge: `SARVAM_CALL_DISPATCH_URL` (preferred) or `SARVAM_CALL_BASE_URL`, `SARVAM_CALL_AGENT_ID`
+- or Twilio number mode: `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER`, `TWILIO_MEDIA_STREAM_URL`
+- Optional in direct Sarvam mode: `SARVAM_CALL_API_KEY`, `SARVAM_CALL_FROM_NUMBER_ID`, `SARVAM_CALL_AUTH_HEADER`, `SARVAM_CALL_AUTH_SCHEME`
 
 Optional hardening variables:
 - `SUPABASE_SERVICE_ROLE_KEY`
 - `SUPABASE_SECRET_KEY`
 - `N8N_WEBHOOK_SECRET`
 - `N8N_DISPATCH_SECRET` (legacy fallback: `CRON_JOB_SECRET`)
+- `TWILIO_ROUTE_SECRET`
 - Optional for Hindi translation fallback: `OPENAI_API_KEY`
 
 For backend jobs (`/api/jobs/call-dispatch`) and server-side dashboard reads, configure `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SECRET_KEY`.
@@ -34,10 +37,20 @@ Example keys only (do not use real secrets in docs):
 DATABASE_URL=postgresql://user:password@host:5432/postgres?sslmode=require
 NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY=your-publishable-key
-OMNI_URL=https://backend.omnidim.io/api/v1/calls/dispatch
-OMNI_API_KEY=your-omni-api-key
-OMNI_AGENT_ID=your-omni-agent-id
-OMNI_FROM_NUMBER_ID=1720
+SARVAM_API_KEY=your-sarvam-api-key
+SARVAM_CALL_DISPATCH_URL=https://your-sarvam-call-endpoint.com/api/v1/calls/dispatch
+SARVAM_CALL_AGENT_ID=your-sarvam-agent-id
+SARVAM_CALL_FROM_NUMBER_ID=1720
+```
+
+If you use Twilio number mode instead of direct Sarvam dispatch:
+
+```env
+TWILIO_ACCOUNT_SID=ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+TWILIO_AUTH_TOKEN=your-twilio-auth-token
+TWILIO_FROM_NUMBER=+15551234567
+TWILIO_MEDIA_STREAM_URL=wss://your-media-bridge.example.com/twilio/media
+TWILIO_ROUTE_SECRET=replace-with-a-shared-secret
 ```
 
 ## 3) Create the Vercel Project
@@ -68,6 +81,13 @@ Update n8n webhook target to:
 
 - `POST https://<your-vercel-domain>/api/webhooks/call-ended`
 - Optional header: `x-webhook-secret: <same value as N8N_WEBHOOK_SECRET>` if secret is configured
+
+If you use Twilio number mode, note:
+
+- This Next.js app can serve `/api/twilio/voice` and `/api/twilio/status`
+- `TWILIO_MEDIA_STREAM_URL` must point to a separate always-on WebSocket media bridge
+- Vercel alone is not the media bridge for bidirectional Twilio audio streaming
+- This repo now includes a bridge service you can run separately with `npm run twilio:bridge`
 
 ## 6) Verify Deployment
 

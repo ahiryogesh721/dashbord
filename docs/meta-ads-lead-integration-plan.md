@@ -2,8 +2,8 @@
 
 ## Current flow (testing)
 - `n8n` Form Trigger captures `Name` and `Number`.
-- Workflow dispatches call via Omni (`/api/v1/calls/dispatch`).
-- Omni call end event reaches backend webhook (`POST /api/webhooks/call-ended`).
+- Workflow dispatches call via Sarvam call provider bridge.
+- Sarvam/telephony call end event reaches backend webhook (`POST /api/webhooks/call-ended`).
 - Backend creates/updates lead lifecycle records.
 
 ## Production target flow (Meta Lead Ads)
@@ -22,9 +22,9 @@
 4. **Create lead in backend**
    - Call backend endpoint (`POST /api/leads/manual`) or a dedicated `POST /api/leads/ingest` endpoint.
 5. **Dispatch call**
-   - Trigger Omni dispatch using normalized phone and name.
+   - Trigger Sarvam dispatch using normalized phone and name.
 6. **Lifecycle continuation**
-   - Omni sends call-ended event to existing backend webhook.
+   - Sarvam (or telephony bridge) sends call-ended event to existing backend webhook.
    - Dashboard shows stage movement and performance.
 
 ## n8n workflow blueprint
@@ -32,7 +32,7 @@
 - **HTTP Request** (Graph API: fetch lead details)
 - **Set/Function** (normalize + phone formatting)
 - **HTTP Request** (POST backend lead create)
-- **HTTP Request** (POST Omni call dispatch)
+- **HTTP Request** (POST Sarvam call dispatch)
 - Optional: **If** node for retries/failure queues.
 
 ## Data fields to store for attribution
@@ -45,7 +45,7 @@
 - `raw_payload.platform = "meta"`
 
 ## Security + reliability checklist
-- Move Omni bearer token from workflow JSON into n8n Credentials/Secrets.
+- Move Sarvam bearer/token key from workflow JSON into n8n Credentials/Secrets.
 - Enable webhook secret validation on backend `call-ended` endpoint.
 - Add idempotency key (`leadgen_id`) to prevent duplicate lead creation.
 - Add dead-letter/retry path in n8n for temporary API failures.

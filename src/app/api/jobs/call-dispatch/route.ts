@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 
-import { dispatchOmniCall } from "@/lib/omni";
+import { dispatchSarvamCall } from "@/lib/sarvam-call-dispatch";
 import { getSupabaseAdminClient, getSupabaseAdminRuntimeInfo, throwIfSupabaseError } from "@/lib/supabase-server";
 import { Json } from "@/lib/supabase-types";
 
@@ -59,7 +59,7 @@ function buildRawPayloadWithDispatchMeta(existing: Json | null, details: Record<
       last_attempt_at: details.last_attempt_at,
       last_success_at: details.last_success_at,
       last_request_id: details.last_request_id,
-      strategy: "n8n_due_followup",
+      strategy: "n8n_due_followup_sarvam",
     },
   };
 }
@@ -274,11 +274,12 @@ async function runDispatch(request: NextRequest): Promise<NextResponse> {
 
       try {
         const dispatchAt = new Date().toISOString();
-        const omniResult = await dispatchOmniCall({
+        const sarvamResult = await dispatchSarvamCall({
           toNumber: lead.phone,
           customerName: lead.customer_name,
           leadId: lead.id,
           followUpId: followUp.id,
+          appBaseUrl: new URL(request.url).origin,
         });
 
         const followUpUpdateResponse = await supabase
@@ -301,7 +302,7 @@ async function runDispatch(request: NextRequest): Promise<NextResponse> {
         const payloadUpdate = buildRawPayloadWithDispatchMeta(lead.raw_payload, {
           last_attempt_at: dispatchAt,
           last_success_at: dispatchAt,
-          last_request_id: omniResult.requestId,
+          last_request_id: sarvamResult.requestId,
         });
 
         const leadUpdateResponse = await supabase

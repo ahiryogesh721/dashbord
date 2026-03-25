@@ -47,19 +47,19 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://backend.omnidim.io/api/v1/calls/dispatch",
+        "url": "https://your-sarvam-call-endpoint.com/api/v1/calls/dispatch",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
               "name": "Authorization",
-              "value": "Bearer to8B4aYQdHrTITyuYzfJvVomU6K96NEEYGFmoHqykkQ"
+              "value": "Bearer YOUR_SARVAM_API_KEY"
             }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"agent_id\": \"102804\",\n  \"to_number\": \"{{$json.formatted_number}}\",\n  \"from_number_id\": 1720,\n  \"call_context\": {\n    \"name\": \"{{$json.Name}}\"\n  }\n}",
+        "jsonBody": "={\n  \"agent_id\": \"your-sarvam-agent-id\",\n  \"to_number\": \"{{$json.formatted_number}}\",\n  \"from_number_id\": 1720,\n  \"call_context\": {\n    \"name\": \"{{$json.Name}}\"\n  }\n}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",

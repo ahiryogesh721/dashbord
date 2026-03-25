@@ -18,7 +18,7 @@ The route performs two phases:
    - Loads `follow_ups` where `status = pending` and `due_at <= now`.
    - Loads related lead rows.
    - Skips invalid leads (no phone / closed / lost).
-   - Calls Omni dispatch API for valid entries.
+   - Calls Sarvam call dispatch API for valid entries.
    - Marks successful follow-ups as `completed` and stamps `completed_at`.
    - Updates lead metadata (`raw_payload.dispatch.*`) and moves stage from `new` to `contacted` on successful dispatch.
 
@@ -30,10 +30,11 @@ The route performs two phases:
 
 ## Required environment variables
 - `N8N_DISPATCH_SECRET` (recommended; fallback `CRON_JOB_SECRET`)
-- `OMNI_URL` (preferred; example: `https://backend.omnidim.io/api/v1/calls/dispatch`) or `OMNI_BASE_URL`
-- `OMNI_API_KEY`
-- `OMNI_AGENT_ID`
-- Optional `OMNI_FROM_NUMBER_ID` (defaults to `1720`)
+- One outbound mode:
+- Direct Sarvam provider bridge: `SARVAM_CALL_DISPATCH_URL` (preferred) or `SARVAM_CALL_BASE_URL`, `SARVAM_CALL_AGENT_ID`, `SARVAM_API_KEY` (or override with `SARVAM_CALL_API_KEY`)
+- or Twilio number mode: `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER`, `TWILIO_MEDIA_STREAM_URL`
+- Optional in direct Sarvam mode: `SARVAM_CALL_FROM_NUMBER_ID`, `SARVAM_CALL_AUTH_HEADER`, `SARVAM_CALL_AUTH_SCHEME`
+- Optional in Twilio mode: `TWILIO_ROUTE_SECRET`
 - Existing Supabase env vars used by this project (`SUPABASE_URL` + key)
 
 ## n8n workflow recommendation

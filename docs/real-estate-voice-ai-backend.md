@@ -3,8 +3,8 @@
 ## Flow
 
 1. User submits lead form in n8n.
-2. n8n dispatches Omni call.
-3. Omni posts call-ended payload to n8n webhook.
+2. n8n dispatches Sarvam call.
+3. Sarvam (or your telephony bridge) posts call-ended payload to n8n webhook.
 4. n8n forwards event payload to Next.js:
    - `POST /api/webhooks/call-ended`
 5. Next.js performs:
